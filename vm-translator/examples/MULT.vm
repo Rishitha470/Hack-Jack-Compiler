@@ -1,0 +1,31 @@
+function MULT 0
+
+// result = 0
+push constant 0
+pop local 0
+
+// counter = b
+push argument 1
+pop local 1
+
+label LOOP
+push local 1
+push constant 0
+eq
+if-goto END
+
+push local 0
+push argument 0
+add
+pop local 0
+
+push local 1
+push constant 1
+sub
+pop local 1
+
+goto LOOP
+
+label END
+push local 0
+return

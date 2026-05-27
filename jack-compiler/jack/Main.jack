@@ -1,0 +1,120 @@
+// Main.jack
+// Driver: creates a 5x5 input, runs Conv with the Laplacian edge-detection
+// kernel (stride=1), and prints the 3x3 output.
+// Optionally tests a 9x9 input with stride=2 for extra credit.
+
+class Main {
+
+    // ---------------------------------------------------------------
+    // Helper: build and return a 9-element filter array on the heap.
+    // Laplacian (edge-detection) kernel:
+    //   0  -1   0
+    //  -1   4  -1
+    //   0  -1   0
+    // ---------------------------------------------------------------
+    function Array makeFilter() {
+        var Array f;
+        let f = Array.new(9);
+        let f[0] =  0;  let f[1] = -1;  let f[2] =  0;
+        let f[3] = -1;  let f[4] =  4;  let f[5] = -1;
+        let f[6] =  0;  let f[7] = -1;  let f[8] =  0;
+        return f;
+    }
+
+    // ---------------------------------------------------------------
+    // 5x5 test (required)
+    // Input (hand-picked to produce visible edge response):
+    //   1  1  1  1  1
+    //   1  1  1  1  1
+    //   1  1  9  1  1
+    //   1  1  1  1  1
+    //   1  1  1  1  1
+    // Expected 3x3 output with Laplacian, stride=1:
+    //   row 0: 0  -8   0
+    //   row 1: -8  32  -8
+    //   row 2:  0  -8   0
+    // ---------------------------------------------------------------
+    function void test5x5() {
+        var Conv c;
+        var Array input, filter;
+        var int i;
+
+        // Build flat 5x5 input (all 1s except centre = 9)
+        let input = Array.new(25);
+        let i = 0;
+        while (i < 25) {
+            let input[i] = 1;
+            let i = i + 1;
+        }
+        let input[12] = 9;  // row 2, col 2 = centre
+
+        // Build filter
+        let filter = Main.makeFilter();
+
+        // Create Conv object with N=5, stride=1
+        let c = Conv.new(5, 1);
+        do c.initFilter(filter);
+        do c.getArrayInput(input, 25);
+        do c.conv2d();
+
+        do Output.printString("--- 5x5 Conv Output (stride=1) ---");
+        do Output.println();
+        do c.printOutput();
+        do Output.println();
+
+        do c.dispose();
+        do input.dispose();
+        do filter.dispose();
+        return;
+    }
+
+    // ---------------------------------------------------------------
+    // 9x9 test (extra credit, stride=2)
+    // Input: checkerboard pattern (alternating 0/8)
+    // Output dimension: ((9-3)/2)+1 = 4
+    // ---------------------------------------------------------------
+    function void test9x9() {
+        var Conv c;
+        var Array input, filter;
+        var int i, val;
+
+        let input = Array.new(81);
+        let i = 0;
+        while (i < 81) {
+            // Checkerboard: even index -> 0, odd -> 8
+            if ((i - ((i / 2) * 2)) = 0) {
+                let val = 0;
+            } else {
+                let val = 8;
+            }
+            let input[i] = val;
+            let i = i + 1;
+        }
+
+        let filter = Main.makeFilter();
+
+        let c = Conv.new(9, 2);
+        do c.initFilter(filter);
+        do c.getArrayInput(input, 81);
+        do c.conv2d();
+
+        do Output.printString("--- 9x9 Conv Output (stride=2) ---");
+        do Output.println();
+        do c.printOutput();
+        do Output.println();
+
+        do c.dispose();
+        do input.dispose();
+        do filter.dispose();
+        return;
+    }
+
+    // ---------------------------------------------------------------
+    // main
+    // ---------------------------------------------------------------
+    function void main() {
+        do Main.test5x5();
+        do Main.test9x9();
+        return;
+    }
+}

@@ -1,0 +1,16 @@
+function Sys.init 0
+
+// call MATMUL
+call MATMUL 0
+pop temp 1
+
+// call ROWXCOL
+call ROWXCOL 0
+pop temp 2
+
+// set flag = 1 (valid execution)
+push constant 1
+pop temp 0
+
+label END
+goto END

@@ -1,0 +1,166 @@
+// Conv.jack
+// Implements a 2D convolution operation on an NxN input with a 3x3 filter.
+// Padding P=0. Stride is configurable (1 or 2), set in constructor.
+// Output dimension: O = ((N - 3) / S) + 1
+
+class Conv {
+    static Array ArrayFilter;   // 3x3 filter, flattened to length 9
+    static int   stride;        // 1 or 2 (set once; shared across instances)
+
+    field Array  ArrayInput;    // NxN input, flattened (length N*N)
+    field Array  ArrayOutput;   // OxO output, flattened (length O*O)
+    field int    ArraySize;     // side length N of the input
+
+    // ------------------------------------------------------------------
+    // Constructor: allocate storage, set stride.
+    // s must be 1 or 2; any other value is treated as 1.
+    // ------------------------------------------------------------------
+    constructor Conv new(int N, int s) {
+        let ArraySize = N;
+
+        // Validate / set stride
+        if ((s = 1) | (s = 2)) {
+            let stride = s;
+        } else {
+            let stride = 1;
+        }
+
+        // Allocate filter (shared static, but we allocate here if first use)
+        let ArrayFilter = Array.new(9);
+
+        // Allocate input and output buffers
+        let ArrayInput  = Array.new(N * N);
+        let ArrayOutput = Array.new(calcOutputDim() * calcOutputDim());
+
+        return this;
+    }
+
+    // ------------------------------------------------------------------
+    // initFilter: populate ArrayFilter with 9 caller-supplied values.
+    // Kernel used: edge-detection (Laplacian-of-Gaussian approximation)
+    //   0  -1   0
+    //  -1   4  -1
+    //   0  -1   0
+    // Caller passes this kernel as a flat array [v0..v8].
+    // ------------------------------------------------------------------
+    method void initFilter(Array values) {
+        var int i;
+        let i = 0;
+        while (i < 9) {
+            let ArrayFilter[i] = values[i];
+            let i = i + 1;
+        }
+        return;
+    }
+
+    // ------------------------------------------------------------------
+    // getArrayInput: copy a flat NxN input array into ArrayInput.
+    // 'size' must equal ArraySize * ArraySize.
+    // ------------------------------------------------------------------
+    method void getArrayInput(Array input, int size) {
+        var int i;
+        let i = 0;
+        while (i < size) {
+            let ArrayInput[i] = input[i];
+            let i = i + 1;
+        }
+        return;
+    }
+
+    // ------------------------------------------------------------------
+    // calcOutputDim: O = ((N - 3) / S) + 1   (P=0, F=3)
+    // Returns -1 if the input is too small for even one window.
+    // ------------------------------------------------------------------
+    method int calcOutputDim() {
+        var int outDim;
+        if (ArraySize < 3) {
+            return -1;   // error: input too small
+        }
+        let outDim = ((ArraySize - 3) / stride) + 1;
+        return outDim;
+    }
+
+    // ------------------------------------------------------------------
+    // conv2d: slide the 3x3 filter across ArrayInput with the given
+    // stride and store results in ArrayOutput.
+    // Uses pointer 1 / that 0 idiom for array writes.
+    // ------------------------------------------------------------------
+    method void conv2d() {
+        var int outDim, outRow, outCol, k;
+        var int inRow, inCol, fi, fj;
+        var int sum, inputVal, filterVal;
+
+        let outDim = calcOutputDim();
+
+        // Bounds check: if input is too small, signal error and return
+        if (outDim < 1) {
+            // Write -1 to RAM[0] as error sentinel (Assignment-2 convention)
+            do Memory.poke(0, -1);
+            return;
+        }
+
+        let outRow = 0;
+        let k = 0;  // flat index into ArrayOutput
+
+        while (outRow < outDim) {
+            let outCol = 0;
+            while (outCol < outDim) {
+                // MAC over the 3x3 window
+                let sum = 0;
+                let fi = 0;
+                while (fi < 3) {
+                    let fj = 0;
+                    while (fj < 3) {
+                        let inRow = (outRow * stride) + fi;
+                        let inCol = (outCol * stride) + fj;
+                        let inputVal  = ArrayInput[(inRow * ArraySize) + inCol];
+                        let filterVal = ArrayFilter[(fi * 3) + fj];
+                        let sum = sum + (inputVal * filterVal);
+                        let fj = fj + 1;
+                    }
+                    let fi = fi + 1;
+                }
+
+                // Store sum into ArrayOutput[k]
+                let ArrayOutput[k] = sum;
+                let k = k + 1;
+                let outCol = outCol + 1;
+            }
+            let outRow = outRow + 1;
+        }
+        return;
+    }
+
+    // ------------------------------------------------------------------
+    // printOutput: print the OxO output matrix row-by-row.
+    // ------------------------------------------------------------------
+    method void printOutput() {
+        var int outDim, i, j;
+        let outDim = calcOutputDim();
+        let i = 0;
+        while (i < outDim) {
+            let j = 0;
+            while (j < outDim) {
+                do Output.printInt(ArrayOutput[(i * outDim) + j]);
+                if (j < (outDim - 1)) {
+                    do Output.printChar(32);  // space
+                }
+                let j = j + 1;
+            }
+            do Output.println();
+            let i = i + 1;
+        }
+        return;
+    }
+
+    // ------------------------------------------------------------------
+    // dispose: free heap-allocated objects.
+    // ------------------------------------------------------------------
+    method void dispose() {
+        do ArrayFilter.dispose();
+        do ArrayInput.dispose();
+        do ArrayOutput.dispose();
+        do Memory.deAlloc(this);
+        return;
+    }
+}

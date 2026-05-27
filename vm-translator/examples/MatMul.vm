@@ -1,0 +1,19 @@
+function MATMUL 0
+
+// (2×4)
+push constant 2
+push constant 4
+call MULT 2
+
+// (3×5)
+push constant 3
+push constant 5
+call MULT 2
+
+add
+
+// +1 bias
+push constant 1
+add
+
+return

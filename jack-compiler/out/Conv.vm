@@ -1,0 +1,337 @@
+function Conv.new 0
+push constant 3
+call Memory.alloc 1
+pop pointer 0
+push argument 0
+pop this 2
+push argument 1
+push constant 1
+eq
+push argument 1
+push constant 2
+eq
+or
+not
+if-goto Conv_IF_FALSE_0
+push argument 1
+pop static 1
+goto Conv_IF_END_1
+label Conv_IF_FALSE_0
+push constant 1
+pop static 1
+label Conv_IF_END_1
+push constant 9
+call Array.new 1
+pop static 0
+push argument 0
+push argument 0
+call Math.multiply 2
+call Array.new 1
+pop this 0
+push pointer 0
+call Conv.calcOutputDim 1
+push pointer 0
+call Conv.calcOutputDim 1
+call Math.multiply 2
+call Array.new 1
+pop this 1
+push pointer 0
+return
+function Conv.initFilter 1
+push argument 0
+pop pointer 0
+push constant 0
+pop local 0
+label Conv_WHILE_TOP_2
+push local 0
+push constant 9
+lt
+not
+if-goto Conv_WHILE_EXIT_3
+push static 0
+push local 0
+add
+push argument 1
+push local 0
+add
+pop pointer 1
+push that 0
+pop temp 0
+pop pointer 1
+push temp 0
+pop that 0
+push local 0
+push constant 1
+add
+pop local 0
+goto Conv_WHILE_TOP_2
+label Conv_WHILE_EXIT_3
+push constant 0
+return
+function Conv.getArrayInput 1
+push argument 0
+pop pointer 0
+push constant 0
+pop local 0
+label Conv_WHILE_TOP_4
+push local 0
+push argument 2
+lt
+not
+if-goto Conv_WHILE_EXIT_5
+push this 0
+push local 0
+add
+push argument 1
+push local 0
+add
+pop pointer 1
+push that 0
+pop temp 0
+pop pointer 1
+push temp 0
+pop that 0
+push local 0
+push constant 1
+add
+pop local 0
+goto Conv_WHILE_TOP_4
+label Conv_WHILE_EXIT_5
+push constant 0
+return
+function Conv.calcOutputDim 1
+push argument 0
+pop pointer 0
+push this 2
+push constant 3
+lt
+not
+if-goto Conv_IF_FALSE_6
+push constant 1
+neg
+return
+goto Conv_IF_END_7
+label Conv_IF_FALSE_6
+label Conv_IF_END_7
+push this 2
+push constant 3
+sub
+push static 1
+call Math.divide 2
+push constant 1
+add
+pop local 0
+push local 0
+return
+function Conv.conv2d 11
+push argument 0
+pop pointer 0
+push pointer 0
+call Conv.calcOutputDim 1
+pop local 0
+push local 0
+push constant 1
+lt
+not
+if-goto Conv_IF_FALSE_8
+push constant 0
+push constant 1
+neg
+call Memory.poke 2
+pop temp 0
+push constant 0
+return
+goto Conv_IF_END_9
+label Conv_IF_FALSE_8
+label Conv_IF_END_9
+push constant 0
+pop local 1
+push constant 0
+pop local 3
+label Conv_WHILE_TOP_10
+push local 1
+push local 0
+lt
+not
+if-goto Conv_WHILE_EXIT_11
+push constant 0
+pop local 2
+label Conv_WHILE_TOP_12
+push local 2
+push local 0
+lt
+not
+if-goto Conv_WHILE_EXIT_13
+push constant 0
+pop local 8
+push constant 0
+pop local 6
+label Conv_WHILE_TOP_14
+push local 6
+push constant 3
+lt
+not
+if-goto Conv_WHILE_EXIT_15
+push constant 0
+pop local 7
+label Conv_WHILE_TOP_16
+push local 7
+push constant 3
+lt
+not
+if-goto Conv_WHILE_EXIT_17
+push local 1
+push static 1
+call Math.multiply 2
+push local 6
+add
+pop local 4
+push local 2
+push static 1
+call Math.multiply 2
+push local 7
+add
+pop local 5
+push this 0
+push local 4
+push this 2
+call Math.multiply 2
+push local 5
+add
+add
+pop pointer 1
+push that 0
+pop local 9
+push static 0
+push local 6
+push constant 3
+call Math.multiply 2
+push local 7
+add
+add
+pop pointer 1
+push that 0
+pop local 10
+push local 8
+push local 9
+push local 10
+call Math.multiply 2
+add
+pop local 8
+push local 7
+push constant 1
+add
+pop local 7
+goto Conv_WHILE_TOP_16
+label Conv_WHILE_EXIT_17
+push local 6
+push constant 1
+add
+pop local 6
+goto Conv_WHILE_TOP_14
+label Conv_WHILE_EXIT_15
+push this 1
+push local 3
+add
+push local 8
+pop temp 0
+pop pointer 1
+push temp 0
+pop that 0
+push local 3
+push constant 1
+add
+pop local 3
+push local 2
+push constant 1
+add
+pop local 2
+goto Conv_WHILE_TOP_12
+label Conv_WHILE_EXIT_13
+push local 1
+push constant 1
+add
+pop local 1
+goto Conv_WHILE_TOP_10
+label Conv_WHILE_EXIT_11
+push constant 0
+return
+function Conv.printOutput 3
+push argument 0
+pop pointer 0
+push pointer 0
+call Conv.calcOutputDim 1
+pop local 0
+push constant 0
+pop local 1
+label Conv_WHILE_TOP_18
+push local 1
+push local 0
+lt
+not
+if-goto Conv_WHILE_EXIT_19
+push constant 0
+pop local 2
+label Conv_WHILE_TOP_20
+push local 2
+push local 0
+lt
+not
+if-goto Conv_WHILE_EXIT_21
+push this 1
+push local 1
+push local 0
+call Math.multiply 2
+push local 2
+add
+add
+pop pointer 1
+push that 0
+call Output.printInt 1
+pop temp 0
+push local 2
+push local 0
+push constant 1
+sub
+lt
+not
+if-goto Conv_IF_FALSE_22
+push constant 32
+call Output.printChar 1
+pop temp 0
+goto Conv_IF_END_23
+label Conv_IF_FALSE_22
+label Conv_IF_END_23
+push local 2
+push constant 1
+add
+pop local 2
+goto Conv_WHILE_TOP_20
+label Conv_WHILE_EXIT_21
+call Output.println 0
+pop temp 0
+push local 1
+push constant 1
+add
+pop local 1
+goto Conv_WHILE_TOP_18
+label Conv_WHILE_EXIT_19
+push constant 0
+return
+function Conv.dispose 0
+push argument 0
+pop pointer 0
+push static 0
+call Array.dispose 1
+pop temp 0
+push this 0
+call Array.dispose 1
+pop temp 0
+push this 1
+call Array.dispose 1
+pop temp 0
+push pointer 0
+call Memory.deAlloc 1
+pop temp 0
+push constant 0
+return
